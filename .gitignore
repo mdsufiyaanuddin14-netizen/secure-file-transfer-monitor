@@ -33,6 +33,7 @@ baseline.json
 Thumbs.db
 
 # pytest
+test-files/
 .pytest_cache/
 .coverage
 htmlcov/
