@@ -12,13 +12,14 @@ from .classifier import classify_destination
 alert_logger = logging.getLogger("alerts")
 alert_logger.setLevel(logging.WARNING)
 
+os.makedirs("logs", exist_ok=True)
 _handler = logging.FileHandler(os.path.join("logs", "alerts.log"))
 _handler.setFormatter(logging.Formatter("%(asctime)s | %(levelname)s | %(message)s"))
 alert_logger.addHandler(_handler)
 
 # Also echo to console
 _console = logging.StreamHandler()
-_console.setFormatter(logging.Formatter("\033[91m[ALERT]\033[0m %(asctime)s | %(message)s"))
+_console.setFormatter(logging.Formatter("[ALERT] %(asctime)s | %(message)s"))
 alert_logger.addHandler(_console)
 
 
@@ -54,7 +55,7 @@ def generate_alert(event_data: dict) -> dict:
     # --- Rule 1: Sensitive file moved/copied to removable/cloud/network ---
     if destination_class in ("USB", "NETWORK_SHARE", "CLOUD") and event_type in ("MOVE", "CREATE"):
         violations.append(
-            f"Sensitive file transferred to {destination_class}: {src_path} → {dest_path}"
+            f"Sensitive file transferred to {destination_class}: {src_path} -> {dest_path}"
         )
         severity = "CRITICAL"
 
@@ -68,7 +69,7 @@ def generate_alert(event_data: dict) -> dict:
 
     # --- Rule 4: Any move of sensitive file ---
     if event_type == "MOVE" and destination_class == "LOCAL":
-        violations.append(f"Sensitive file moved locally: {src_path} → {dest_path}")
+        violations.append(f"Sensitive file moved locally: {src_path} -> {dest_path}")
 
     if not violations:
         return {}
